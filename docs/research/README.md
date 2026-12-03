@@ -4,6 +4,7 @@
 [the research protocol](../research-protocol.md) owns source/review rules.
 Keep current installed workflows separate from the retained numerical producers
 and additive scholarly reading epochs.
+Contributors can use the [dossier editing guide](AGENTS.md).
 
 | Note | Role and boundary |
 |---|---|
