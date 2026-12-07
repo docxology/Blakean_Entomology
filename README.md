@@ -1,5 +1,7 @@
 # Blakean Entomology
 
+**Publication:** Blakean Entomology — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.23900583](https://doi.org/10.5281/zenodo.23900583) · [Cite this work](CITATION.cff)
+
 Research on **invertebrate lives and imagery in William Blake**: worm,
 fly, spider, emmet/ant, bee, beetle, moth, caterpillar, snail, Polypus and the
 wider field of small, creeping, collective and uncertain bodies. “Entomology”
