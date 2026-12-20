@@ -65,7 +65,7 @@ provider images or newly authored review decisions.
 
 Run from the private project, using the admitted external environment and
 stage/public package binding used to create the receipts. Keep temporary files,
-matplotlib configuration and the uv cache on GitVault. For example, with
+matplotlib configuration and the uv cache in the selected workspace. For example, with
 `PYTHONPATH` already set to the intended public source and private `src`:
 
 ```bash
