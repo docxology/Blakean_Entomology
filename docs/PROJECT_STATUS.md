@@ -21,7 +21,7 @@ The sibling application is independent. The actual template is pinned at
 | Cover DOI | [10.5281/zenodo.23900583](https://doi.org/10.5281/zenodo.23900583); exact published record and files are bound in [publication.json](../publication.json). |
 | Layout | Letter paper, 11 mm margins, 4 mm footer spacing, 10-point body text. All page text stays inside trim. |
 | Output review | Exact PDF/HTML hashes, owner page/browser inspection and the separate independent verdict are recorded in the [current qualification](../research/review-candidate-1.0.0.json). Earlier review/failure records remain unchanged. |
-| Git / Downloads | Public main, versioned release, supported GitVault relocation and Downloads delivery have separate verified receipts. See [publication facts](../publication.json). |
+| Git / Downloads | Public main, versioned release, supported workspace relocation and Downloads delivery have separate verified receipts. See [publication facts](../publication.json). |
 
 The ledger remains **36,039 candidates / 47 reviewed / 35,992 unreviewed**. Nine selected originals do not establish an image census. Baine remains bibliographically verified; the relevant chapter is unavailable/unread.
 

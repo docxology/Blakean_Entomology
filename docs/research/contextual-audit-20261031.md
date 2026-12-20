@@ -23,7 +23,7 @@ not a new scientific acceptance claim. Original decisions, source windows,
 producer identities and reading ceilings remain unchanged.
 
 The [additive custody index](../../research/context-witness-custody.json) gives
-a GitVault-relative pointer and exact hash for the original ignored witness
+a workspace-relative pointer and exact hash for the original ignored witness
 packet. It closes the audit's missing-pointer finding without modifying the
 historical study or tracking raw contexts. A missing local packet must be
 reported; the pointer grants no reading or reconstruction credit by itself.

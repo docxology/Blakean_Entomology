@@ -36,8 +36,8 @@ methods. Begin with [project status and task scopes](docs/PROJECT_STATUS.md).
 - Keep channel/category selections, original-source grouping, documented-window policy, ambiguous animal senses, review policy,
   domain visual encodings and literary interpretation in this application.
   Federalism is an architectural sibling, not a runtime dependency.
-- Follow the mounted GitVault operating contract. Use the supported repository
-  lease for this public repository identity and matching worktree/common store. Keep
+- Verify the public repository identity, registered worktree and shared Git
+  store. Confirm writer ownership before edits, gates or publication. Keep
   environments, caches and temporary files external, and verify both
   `sys.prefix` and `sys.base_prefix` before Python gates.
 - Treat `pyproject.toml` and `uv.lock` as the current executable SDK selection.

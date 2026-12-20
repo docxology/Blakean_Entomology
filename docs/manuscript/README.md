@@ -59,7 +59,7 @@ follow-up; the template writer keeps its separate pinned Python 3.14 profile.
 
 Use the locked external CPython 3.11.17 application environment and a separately
 selected compatible external template environment. Verify both Python prefixes
-on mounted GitVault. The recorded template source is exactly
+in the selected workspace. The recorded template source is exactly
 `efce6d6f5b3c4e8e2bbf92d8250855a0a9389ae8`; the current qualified
 writer environment is Python 3.14 with its own locked rendering dependencies.
 
