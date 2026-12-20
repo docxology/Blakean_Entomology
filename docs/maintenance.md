@@ -45,9 +45,9 @@ Completed integration branches were inventoried against main and retired after
 their exact tips were preserved in local recovery refs and a verified Git bundle.
 The former branch names do not designate active development work. The recovery
 namespace is `refs/archive/documentation-maintenance-20261103/`; custody receipts
-and bundles remain on GitVault and are not uploaded as research data.
+and bundles remain in the selected workspace and are not uploaded as research data.
 
-GitVault's reviewed archive plan refused removal of shared-store worktrees.
+The historical archive plan refused removal of shared-store worktrees.
 This repository retains one detached integration worktree; their heads,
 ignored fixtures, environments and output epochs remain preserved. No lock was
 removed and no manual filesystem deletion bypassed the refusal. Reuse current

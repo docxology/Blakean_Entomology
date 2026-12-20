@@ -16,7 +16,7 @@ membership are checked before any output is reserved.
 ## Make a fresh asset epoch
 
 Use the normal locked application installation with both Python prefixes on
-GitVault. An explicit noneditable qualification rebuild is:
+workspace. An explicit noneditable qualification rebuild is:
 
 ~~~sh
 uv sync --locked --no-editable --reinstall-package blakean-entomology

@@ -24,6 +24,6 @@ remain attached to their objects.
 
 Earlier private editions, original producer paths, failed attempts and
 reading ceilings remain retained. The canonical working location is now
-GitVault Username/docxology/Public/Blakean_Entomology; the supported relocation preserves
+the public checkout at docxology/Blakean_Entomology; the supported relocation preserves
 the complete ignored stores and linked-worktree custody. Historical Private/
 paths are provenance locators, not current checkout instructions.

@@ -79,7 +79,7 @@ in Blake. [Research protocol](docs/research-protocol.md).
 ## Run locally
 
 Keep source, environments, both Python prefixes, caches and temporary files on
-mounted GitVault. Use the external Python runtime declared by
+approved project storage. Use the external Python runtime declared by
 [`.python-version`](.python-version) and supported repository admission. Bind
 external `TMPDIR`, outer `TMPPREFIX`,
 `UV_CACHE_DIR` and `UV_LINK_MODE=copy` before source-work commands.
@@ -89,7 +89,7 @@ uv sync --locked --no-editable
 uv run --locked --no-sync python -c 'import pathlib,sys; print(pathlib.Path(sys.prefix).resolve()); print(pathlib.Path(sys.base_prefix).resolve())'
 ~~~
 
-Both prefixes must resolve on GitVault. For a fresh source-only clone, first
+Both prefixes must resolve in the selected workspace. For a fresh source-only clone, first
 use the [public verification profile](docs/public-reproduction.md); its bounded
 checks do not need the ignored corpus. The complete suite below requires the
 retained fixtures described there. The default development group includes
