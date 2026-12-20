@@ -13,7 +13,7 @@ that tag, paper, software version, SDK selection or analytical producer.
 
 ## Public clone: an explicit source-only profile
 
-Keep source, both Python prefixes, caches and TMP on mounted GitVault
+Keep source, both Python prefixes, caches and TMP in the selected workspace
 when working in this collection. From the repository root, select the
 qualified interpreter and a normal installation:
 

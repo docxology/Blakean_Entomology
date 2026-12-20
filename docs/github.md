@@ -72,7 +72,7 @@ configuration validation.
 ## Branch and worktree custody
 
 Completed branches are retired after exact-tip preservation. Recovery refs and
-verified bundles remain on GitVault. The [maintenance guide](maintenance.md)
+verified bundles remain in the selected workspace. The [maintenance guide](maintenance.md)
 records the supported refusal to remove protected shared-store and locked
 worktrees. Preserve their heads, ignored fixtures, environments and original
 review records; GitHub housekeeping authorizes no manual deletion or unlocking.
