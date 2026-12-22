@@ -19,6 +19,7 @@ identify this later documentation closure without rewriting the old record.
 | [Research protocol](research-protocol.md) | Inputs, vocabulary, roles and review boundaries |
 | [Style guide](style-guide.md) | Syntax, formalism, figure and scholarship requirements |
 | [Research dossier map](research/README.md) | Current methods guides and explicitly historical notes |
+| [Report and reader API](api/README.md) | Typed interval report, CSV and deposited-reader interfaces |
 | [Original-codepoint geometry](research/interval-geometry.md) | Match support, record multiplicity, source weighting and documented-window custody |
 | [Review planning](research/review-planning.md) | Verify the retained blank batch; create new epochs only at unused destinations |
 | [Public reproduction](public-reproduction.md) | Bounded installed checks, retained publication inputs, and limits on complete corpus qualification |
