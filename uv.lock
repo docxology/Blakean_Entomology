@@ -67,6 +67,8 @@ source = { editable = "." }
 dependencies = [
     { name = "blake" },
     { name = "click" },
+    { name = "matplotlib" },
+    { name = "pillow" },
     { name = "pydantic" },
 ]
 
@@ -90,6 +92,8 @@ requires-dist = [
     { name = "blake", git = "https://github.com/docxology/blake.git?rev=263d7c83abe6f1309a64af3285a683c1b7672269" },
     { name = "blake", extras = ["recovery"], marker = "extra == 'recovery'", git = "https://github.com/docxology/blake.git?rev=263d7c83abe6f1309a64af3285a683c1b7672269" },
     { name = "click", specifier = ">=8.1" },
+    { name = "matplotlib", specifier = ">=3.7" },
+    { name = "pillow" },
     { name = "pydantic", specifier = "==2.11.9" },
 ]
 provides-extras = ["recovery"]

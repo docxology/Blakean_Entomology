@@ -30,6 +30,7 @@ fixtures under `research/history/` are deliberately outside collection.
 
 ## What is absent here
 
-No `tests/conftest.py` and no shared fixture module — each module builds what it needs. No CI:
-`.github/` holds `dependabot.yml` only, so this suite runs only when a person or a lane runs
-it, and a green run is evidence of that run and no other.
+No `tests/conftest.py` and no shared fixture module — each module builds what it needs.
+`.github/workflows/verify.yml` runs the bounded source-only tests, Ruff and basedpyright in
+hosted CI when Actions is enabled; the full fixture-dependent suite and coverage floors still
+run only when a person or a lane runs them, and a green run is evidence of that run and no other.

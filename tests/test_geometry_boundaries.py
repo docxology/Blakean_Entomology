@@ -70,6 +70,45 @@ def test_invalid_registry_and_empty_source_refuse(geometry_inputs) -> None:
     assert report.primary.equal_unit_occupancy is None
 
 
+def test_derived_primary_and_channel_aggregates_refuse_tampering(geometry_inputs) -> None:
+    report = compute(geometry_inputs)
+    data = report.model_dump()
+    data["primary"] = data["primary"] | {"source_units": data["primary"]["source_units"] + 1}
+    with pytest.raises(ValidationError, match="geometry_report_primary"):
+        GeometryReport.model_validate(data)
+    data = report.model_dump()
+    data["primary_channels"] = (
+        data["primary_channels"][0]
+        | {"measure": data["primary_channels"][0]["measure"] | {"records": 999}},
+        *data["primary_channels"][1:],
+    )
+    with pytest.raises(ValidationError, match="geometry_report_channels"):
+        GeometryReport.model_validate(data)
+    data = report.model_dump()
+    data["channel_intersections"] = (
+        data["channel_intersections"][0]
+        | {"codepoints": data["channel_intersections"][0]["codepoints"] + 1},
+        *data["channel_intersections"][1:],
+    )
+    with pytest.raises(ValidationError, match="geometry_report_intersections"):
+        GeometryReport.model_validate(data)
+
+
+def test_duplicate_or_altered_cohort_facets_refuse(geometry_inputs) -> None:
+    report = compute(geometry_inputs)
+    data = report.model_dump()
+    data["cohorts"] = (data["cohorts"][0], *data["cohorts"])
+    with pytest.raises(ValidationError, match="geometry_report_membership"):
+        GeometryReport.model_validate(data)
+    data = report.model_dump()
+    data["cohorts"] = (
+        data["cohorts"][0] | {"work_groups": data["cohorts"][0]["work_groups"] + 1},
+        *data["cohorts"][1:],
+    )
+    with pytest.raises(ValidationError, match="geometry_report_cohorts"):
+        GeometryReport.model_validate(data)
+
+
 @pytest.mark.parametrize(
     "update",
     [

@@ -38,10 +38,29 @@ zero. Preserve separately required source review, real local checks and
 publication authority. An empty GitHub review list is not independent review.
 
 GitGuardian checks secrets. It does not execute the Python suite, inspect every
-PDF page, adjudicate readings or certify accessibility. No repository Actions
-workflow currently runs those research gates. Use the explicit source-only
-and retained-fixture profiles in the README; missing private data is not a pass.
-Enabling Actions in settings does not itself run a workflow.
+PDF page, adjudicate readings or certify accessibility. The tracked
+[verify workflow](../.github/workflows/verify.yml) defines the bounded
+source-only job: the pinned normal install, installed CLI check, source-only
+tests, Ruff lint/format and strict basedpyright. It does not require the ignored
+corpus. Run the same job locally with:
+
+~~~sh
+uv sync --locked --no-editable --python 3.11.17
+uv run --locked --no-sync blake-entomology --help
+uv run --locked --no-sync python -m pytest tests/test_native_sdk.py \
+  tests/test_methods_adapter.py tests/test_stage_published_reader.py \
+  tests/test_packaging.py -q
+uv run --locked --no-sync ruff check src tests tools
+uv run --locked --no-sync ruff format --check src tests tools
+uv run --locked --no-sync basedpyright
+~~~
+
+The full fixture-dependent suite and the coverage floors still require the
+retained fixtures described in [public reproduction](public-reproduction.md);
+missing private data is not a pass. GitHub Actions is disabled for this
+repository in its settings, so the tracked workflow runs only once Actions is
+enabled. Enabling Actions in settings does not itself run the full
+qualification.
 
 Keep unresolved research in project status; use public issues for concrete
 source defects. Provider bodies, full concordances, scholarly PDFs, credentials,

@@ -3,18 +3,193 @@
 import configparser
 import csv
 import hashlib
+import shutil
 from pathlib import Path
 
 import pytest
+from test_application import inputs as inputs
 from test_taxonomy import STAGE
+from test_visual_assets import admitted_visuals as admitted_visuals
+from test_visual_assets import visual_inputs as visual_inputs
 
-from blakean_entomology.publication_contract import PinnedInput
+from blakean_entomology.atlas import atlas_from_passages
+from blakean_entomology.atlas_models import AtlasReceipt
+from blakean_entomology.composition import CompositionAudit, CompositionContrast
+from blakean_entomology.core import analyze, digest, load_run, review
+from blakean_entomology.models import Decision, ReviewDecision
+from blakean_entomology.publication_contract import NativeRequest, PinnedInput
 from blakean_entomology.publication_custody import checked_member, output_member
 from blakean_entomology.publication_data import (
+    CompositionSidecar,
+    CoverObject,
+    DataPin,
+    Provenance,
+    load_abstract_data,
     pinned_bytes,
 )
 from blakean_entomology.publication_transport_models import Member, PublicationError
 from blakean_entomology.publication_wire import read_transport
+from blakean_entomology.review_contexts import ContextAudit, summarize_contexts
+from blakean_entomology.workflows import load_pinned_bundle
+
+
+def pin(path: Path) -> PinnedInput:
+    return PinnedInput(path=path, sha256=digest(path.read_bytes()))
+
+
+@pytest.fixture
+def abstract_request(inputs, admitted_visuals, tmp_path: Path) -> NativeRequest:
+    bundle, corpus_pin, spec, run = inputs
+    _ = analyze(bundle, corpus_pin, spec, run)
+    run_sha = digest((run / "run.json").read_bytes())
+    _receipt, _summary, hits = load_run(run, run_sha)
+    chosen = next(h for h in hits if h.passage_id == "p1")
+    decisions = tmp_path / "decisions.jsonl"
+    decisions.write_text(
+        ReviewDecision(
+            run_sha256=run_sha,
+            hit_id=chosen.hit_id,
+            decision=Decision.ANIMAL_LITERAL,
+            reviewer="Synthetic reviewer",
+            rationale="Synthetic publication binding control",
+            verification_locator="Synthetic fixture",
+        ).model_dump_json()
+        + "\n"
+    )
+    summary = review(run, decisions, run_sha)
+    snapshot = load_pinned_bundle(bundle, corpus_pin)
+    atlas = atlas_from_passages(
+        snapshot.passages, spec, corpus_pin, "a" * 64, summary.model_dump_json().encode()
+    )
+    directory = tmp_path / "prepared"
+    assets = directory / "assets"
+    assets.mkdir(parents=True)
+    for source in admitted_visuals.directory.iterdir():
+        if source.is_file():
+            shutil.copy2(source, assets / source.name)
+    atlas_path = tmp_path / "atlas.json"
+    atlas_path.write_text(atlas.model_dump_json())
+    (assets / "context-review.json").write_text(
+        summarize_contexts(run, decisions, run_sha).model_dump_json()
+    )
+    composition = CompositionAudit(
+        category_ids=("ant",),
+        source_units=1,
+        tokens=2,
+        work_groups=1,
+        nonempty_name_work_groups=1,
+        name_category_candidates=2,
+        pooled_vs_equal_nonempty_tv=0,
+        categories=(
+            CompositionContrast(
+                category="ant",
+                candidates=2,
+                exact_text_candidates=2,
+                matched_units=1,
+                positive_work_groups=1,
+                pooled_share=1.0,
+                equal_nonempty_group_share=1.0,
+                difference_percentage_points=0,
+                minimum_groups_for_half=1,
+                minimum_groups_for_four_fifths=1,
+                effective_groups=1.0,
+            ),
+        ),
+        omissions=(),
+    )
+    composition_path = tmp_path / "composition.json"
+    composition_path.write_text(composition.model_dump_json())
+    composition_raw = composition_path.read_bytes()
+    (assets / "02-composition-influence.json").write_text(
+        CompositionSidecar(
+            atlas_sha256=digest(atlas_path.read_bytes()),
+            data=(
+                DataPin(
+                    name="composition.json",
+                    sha256=digest(composition_raw),
+                    size=len(composition_raw),
+                ),
+            ),
+        ).model_dump_json()
+    )
+    cover_raw = b"synthetic cover"
+    cover = tmp_path / "cover.jpg"
+    cover.write_bytes(cover_raw)
+    provenance = Provenance(
+        objects=(
+            CoverObject.model_validate(
+                {
+                    "id": "fixture",
+                    "accession": "fixture",
+                    "title": "fixture",
+                    "work": "fixture",
+                    "copy": "fixture",
+                    "catalogue_date": "2026",
+                    "creator": "fixture",
+                    "credit": "fixture",
+                    "source": "https://example.org",
+                    "rights": "fixture",
+                    "images": {
+                        "museum_recto": {
+                            "sha256": digest(cover_raw),
+                            "bytes": len(cover_raw),
+                        }
+                    },
+                }
+            ),
+        ),
+        current_selected_original_objects=1,
+    )
+    provenance_path = tmp_path / "cover-provenance.json"
+    provenance_path.write_text(provenance.model_dump_json(by_alias=True))
+    prepared = directory / "preparation.json"
+    prepared.write_text("{}")
+    config = tmp_path / "config.yaml"
+    config.write_text("{}")
+    preamble = tmp_path / "preamble.md"
+    preamble.write_text("")
+    web_css = tmp_path / "web.css"
+    web_css.write_text("")
+    return NativeRequest(
+        prepared=pin(prepared),
+        atlas=pin(atlas_path),
+        composition=pin(composition_path),
+        casebook=pin(STAGE / "research/reading-ledger-advancement-v1.json"),
+        cover=pin(cover),
+        cover_provenance=pin(provenance_path),
+        config=pin(config),
+        preamble=pin(preamble),
+        web_css=pin(web_css),
+    )
+
+
+def test_abstract_data_binds_context_audit_to_atlas_historical_review(abstract_request) -> None:
+    data = load_abstract_data(abstract_request)
+    historical = data.atlas.historical_review
+    assert historical is not None
+    assert data.context.run_sha256 == historical.run_sha256
+    assert data.context.decisions_sha256 == historical.decisions_sha256
+    assert data.context.summary.candidate_hits == historical.candidate_hits
+    assert data.context.summary.reviewed_hits == historical.reviewed_hits
+    assert data.context.summary.unreviewed_hits == historical.unreviewed_hits
+    # When only the decisions identity changes while every aggregate count holds.
+    path = abstract_request.prepared.path.parent / "assets/context-review.json"
+    original = path.read_bytes()
+    audit = ContextAudit.model_validate_json(original)
+    path.write_text(audit.model_copy(update={"decisions_sha256": "f" * 64}).model_dump_json())
+    with pytest.raises(PublicationError, match="abstract_review_binding"):
+        _ = load_abstract_data(abstract_request)
+    path.write_bytes(original)
+    # When the atlas has no historical review epoch at all.
+    atlas = AtlasReceipt.model_validate_json(abstract_request.atlas.path.read_bytes())
+    stripped = atlas.model_copy(
+        update={"historical_review": None, "historical_review_summary_sha256": None}
+    )
+    missing = abstract_request.atlas.path.parent / "atlas-without-review.json"
+    missing.write_text(stripped.model_dump_json())
+    changed = abstract_request.model_copy(update={"atlas": pin(missing)})
+    with pytest.raises(PublicationError, match="abstract_review_binding"):
+        _ = load_abstract_data(changed)
 
 
 @pytest.mark.parametrize("failure", ("hash", "missing", "symlink"))
