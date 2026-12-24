@@ -3,10 +3,12 @@
 import configparser
 import csv
 import hashlib
+import json
 import shutil
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 from test_application import inputs as inputs
 from test_taxonomy import STAGE
 from test_visual_assets import admitted_visuals as admitted_visuals
@@ -17,7 +19,7 @@ from blakean_entomology.atlas_models import AtlasReceipt
 from blakean_entomology.composition import CompositionAudit, CompositionContrast
 from blakean_entomology.core import analyze, digest, load_run, review
 from blakean_entomology.models import Decision, ReviewDecision
-from blakean_entomology.publication_contract import NativeRequest, PinnedInput
+from blakean_entomology.publication_contract import NativeRequest, PinnedInput, PreparedArticle
 from blakean_entomology.publication_custody import checked_member, output_member
 from blakean_entomology.publication_data import (
     CompositionSidecar,
@@ -143,7 +145,21 @@ def abstract_request(inputs, admitted_visuals, tmp_path: Path) -> NativeRequest:
     provenance_path = tmp_path / "cover-provenance.json"
     provenance_path.write_text(provenance.model_dump_json(by_alias=True))
     prepared = directory / "preparation.json"
-    prepared.write_text("{}")
+    prepared.write_text(
+        PreparedArticle(
+            atlas_sha256=digest(atlas_path.read_bytes()),
+            casebook_sha256=digest(
+                (STAGE / "research/reading-ledger-advancement-v1.json").read_bytes()
+            ),
+            manuscript_sha256="a" * 64,
+            bibliography_sha256="b" * 64,
+            files=tuple(
+                output_member(path, directory)
+                for path in sorted(assets.iterdir())
+                if path.is_file()
+            ),
+        ).model_dump_json()
+    )
     config = tmp_path / "config.yaml"
     config.write_text("{}")
     preamble = tmp_path / "preamble.md"
@@ -173,23 +189,107 @@ def test_abstract_data_binds_context_audit_to_atlas_historical_review(abstract_r
     assert data.context.summary.reviewed_hits == historical.reviewed_hits
     assert data.context.summary.unreviewed_hits == historical.unreviewed_hits
     # When only the decisions identity changes while every aggregate count holds.
-    path = abstract_request.prepared.path.parent / "assets/context-review.json"
+    directory = abstract_request.prepared.path.parent
+    path = directory / "assets/context-review.json"
     original = path.read_bytes()
     audit = ContextAudit.model_validate_json(original)
-    path.write_text(audit.model_copy(update={"decisions_sha256": "f" * 64}).model_dump_json())
-    with pytest.raises(PublicationError, match="abstract_review_binding"):
+    changed = audit.model_copy(
+        update={
+            "decisions_sha256": "f" * 64,
+            "summary": audit.summary.model_copy(update={"decisions_sha256": "f" * 64}),
+        }
+    )
+    path.write_text(changed.model_dump_json())
+    with pytest.raises(PublicationError, match="native_input_pin"):
         _ = load_abstract_data(abstract_request)
+    reclosed = rewrite_member(abstract_request, "assets/context-review.json")
+    with pytest.raises(PublicationError, match="abstract_review_binding"):
+        _ = load_abstract_data(reclosed)
     path.write_bytes(original)
+    restored = rewrite_member(abstract_request, "assets/context-review.json")
     # When the atlas has no historical review epoch at all.
-    atlas = AtlasReceipt.model_validate_json(abstract_request.atlas.path.read_bytes())
+    atlas = AtlasReceipt.model_validate_json(restored.atlas.path.read_bytes())
     stripped = atlas.model_copy(
         update={"historical_review": None, "historical_review_summary_sha256": None}
     )
-    missing = abstract_request.atlas.path.parent / "atlas-without-review.json"
+    missing = restored.atlas.path.parent / "atlas-without-review.json"
     missing.write_text(stripped.model_dump_json())
-    changed = abstract_request.model_copy(update={"atlas": pin(missing)})
+    changed_request = restored.model_copy(update={"atlas": pin(missing)})
     with pytest.raises(PublicationError, match="abstract_review_binding"):
-        _ = load_abstract_data(changed)
+        _ = load_abstract_data(changed_request)
+
+
+def rewrite_member(request: NativeRequest, name: str) -> NativeRequest:
+    """Re-close the preparation inventory and its pin after an intentional fixture edit."""
+    directory = request.prepared.path.parent
+    prepared = PreparedArticle.model_validate_json(request.prepared.path.read_bytes())
+    files = tuple(
+        output_member(directory / name, directory) if item.path == name else item
+        for item in prepared.files
+    )
+    request.prepared.path.write_text(prepared.model_copy(update={"files": files}).model_dump_json())
+    return request.model_copy(update={"prepared": pin(request.prepared.path)})
+
+
+@pytest.mark.parametrize(
+    "mutation", ("cell", "cohort", "cohort_animal", "summary_run", "summary_decisions")
+)
+def test_context_audit_refuses_internally_inconsistent_tables(abstract_request, mutation) -> None:
+    # Given a normally generated source-bound context audit.
+    path = abstract_request.prepared.path.parent / "assets/context-review.json"
+    payload = json.loads(path.read_bytes())
+    # When one serialized detail or summary identity is altered.
+    match mutation:
+        case "cell":
+            payload["cells"][0]["candidates"] += 1
+        case "cohort":
+            payload["cohorts"][0]["candidates"] += 1
+        case "cohort_animal":
+            payload["cohorts"][0]["animal_candidates"] += 1
+        case "summary_run":
+            payload["summary"]["run_sha256"] = "f" * 64
+        case "summary_decisions":
+            payload["summary"]["decisions_sha256"] = "f" * 64
+    # Then the model refuses the contradictory evidence before publication.
+    with pytest.raises(ValidationError):
+        ContextAudit.model_validate_json(json.dumps(payload))
+
+
+@pytest.mark.parametrize(
+    "name", ("assets/context-review.json", "assets/02-composition-influence.json")
+)
+def test_abstract_data_refuses_unlisted_prepared_asset(abstract_request, name) -> None:
+    directory = abstract_request.prepared.path.parent
+    prepared = PreparedArticle.model_validate_json(abstract_request.prepared.path.read_bytes())
+    omitted = tuple(item for item in prepared.files if item.path != name)
+    abstract_request.prepared.path.write_text(
+        prepared.model_copy(update={"files": omitted}).model_dump_json()
+    )
+    reclosed = pin(abstract_request.prepared.path)
+    with pytest.raises(PublicationError, match="prepared_asset_membership"):
+        _ = load_abstract_data(abstract_request.model_copy(update={"prepared": reclosed}))
+    assert (directory / name).is_file()
+
+
+@pytest.mark.parametrize("failure", ("replaced", "symlink"))
+def test_abstract_data_refuses_changed_prepared_asset(abstract_request, failure) -> None:
+    directory = abstract_request.prepared.path.parent
+    name = "assets/context-review.json"
+    path = directory / name
+    original = path.read_bytes()
+    if failure == "replaced":
+        audit = ContextAudit.model_validate_json(original)
+        path.write_text(audit.model_copy(update={"generator_sha256": "f" * 64}).model_dump_json())
+    else:
+        backup = directory.parent / "context-review-outside.json"
+        backup.write_bytes(original)
+        path.unlink()
+        path.symlink_to(backup)
+    with pytest.raises(PublicationError, match="native_input_pin"):
+        _ = load_abstract_data(abstract_request)
+    if failure == "symlink":
+        path.unlink()
+        path.write_bytes(original)
 
 
 @pytest.mark.parametrize("failure", ("hash", "missing", "symlink"))

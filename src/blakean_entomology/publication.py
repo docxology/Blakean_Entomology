@@ -6,28 +6,17 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from typing import ClassVar
 
 from blake.methods.runs import reserve
-from pydantic import BaseModel, ConfigDict
 
 from . import __version__
-from .publication_contract import NativeRequest, NativeStage
+from .publication_contract import NativeRequest, NativeStage, PreparedArticle
 from .publication_custody import checked_member, output_member, template_sources
 from .publication_data import load_abstract_data, pinned_bytes
 from .publication_frontmatter import frontmatter_markdown, publish_frontmatter
 from .publication_sdk import admit_native_sdk
-from .publication_transport_models import Member, PublicationError
+from .publication_transport_models import PublicationError
 from .workflows import require_private_output
-
-
-class PreparedArticle(BaseModel):
-    model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
-    atlas_sha256: str
-    casebook_sha256: str
-    manuscript_sha256: str
-    bibliography_sha256: str
-    files: tuple[Member, ...]
 
 
 def prepare_native_stage(request: NativeRequest, output: Path, template: Path) -> NativeStage:

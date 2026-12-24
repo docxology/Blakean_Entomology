@@ -24,7 +24,7 @@ from blakean_entomology.publication_data import (
 )
 from blakean_entomology.publication_frontmatter import frontmatter_markdown, publish_frontmatter
 from blakean_entomology.publication_transport_models import PublicationError
-from blakean_entomology.review_contexts import ContextAudit
+from blakean_entomology.review_contexts import ContextAudit, ContextCell, ContextCohort
 
 
 @pytest.fixture
@@ -46,8 +46,15 @@ def abstract_data(figure_data, admitted_visuals) -> AbstractData:
         run_sha256=summary.run_sha256,
         decisions_sha256=summary.decisions_sha256,
         summary=summary,
-        cells=(),
-        cohorts=(),
+        cells=(ContextCell(term_id="worm", decision=Decision.ANIMAL_LITERAL, candidates=1),),
+        cohorts=(
+            ContextCohort(
+                role="primary",
+                plane="reading",
+                candidates=1,
+                animal_candidates=1,
+            ),
+        ),
         work_groups=1,
         source_units=1,
         generator_sha256="d" * 64,
