@@ -55,11 +55,12 @@ uv run --locked --no-sync ruff format --check src tests tools
 uv run --locked --no-sync basedpyright
 ~~~
 
-The full 474-test suite and the coverage floors still require the retained
-fixtures described in [public reproduction](public-reproduction.md); missing
-private data is not a pass. GitHub Actions is disabled for this repository in
-its settings, so the tracked workflow runs only once Actions is enabled.
-Enabling Actions in settings does not itself run the full qualification.
+The full fixture-dependent suite and the coverage floors still require the
+retained fixtures described in [public reproduction](public-reproduction.md);
+missing private data is not a pass. GitHub Actions is disabled for this
+repository in its settings, so the tracked workflow runs only once Actions is
+enabled. Enabling Actions in settings does not itself run the full
+qualification.
 
 Keep unresolved research in project status; use public issues for concrete
 source defects. Provider bodies, full concordances, scholarly PDFs, credentials,
