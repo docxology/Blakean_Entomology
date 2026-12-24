@@ -190,6 +190,16 @@ statement-and-branch coverage is **91.07% application / 67.33% tools**, against
 trees outside collection. Full package typing and the changed-tool scopes have
 their own records; the default strict command covers `src`.
 
+The tracked [verify workflow](.github/workflows/verify.yml) runs the bounded
+source-only local equivalent without the ignored corpus: the pinned normal
+install, `blake-entomology --help`, the source-only tests
+(`test_native_sdk.py`, `test_methods_adapter.py`, `test_stage_published_reader.py`
+and `test_packaging.py`), `ruff check`, `ruff format --check` and
+`basedpyright`. The full suite and coverage floors above still require the
+retained fixtures. GitHub Actions is disabled in repository settings, so the
+workflow adds a reproducible job definition but does not run until Actions is
+enabled.
+
 The [verification index](research/verification.json) and
 [release-delivery source map](research/current-source.json) locate published
 qualification records. Unit coverage, real analytical production, actual native

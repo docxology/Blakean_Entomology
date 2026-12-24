@@ -103,6 +103,16 @@ def load_abstract_data(request: NativeRequest) -> AbstractData:
         (prepared / "assets/02-composition-influence.json").read_bytes()
     )
     matches = tuple(d for d in sidecar.data if d.name == "composition.json")
+    historical = atlas.historical_review
+    if (
+        historical is None
+        or context.run_sha256 != historical.run_sha256
+        or context.decisions_sha256 != historical.decisions_sha256
+        or context.summary.candidate_hits != historical.candidate_hits
+        or context.summary.reviewed_hits != historical.reviewed_hits
+        or context.summary.unreviewed_hits != historical.unreviewed_hits
+    ):
+        raise PublicationError("abstract_review_binding", str(prepared))
     if (
         context.summary.candidate_hits != atlas.candidates
         or sum(context.summary.decisions.values()) != context.summary.reviewed_hits

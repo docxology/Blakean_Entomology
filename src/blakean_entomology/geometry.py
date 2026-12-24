@@ -1,8 +1,6 @@
 """Group original source coordinates before calling the shared support methods."""
 
 from collections import defaultdict
-from fractions import Fraction
-from typing import Final
 
 from blake.methods.intervals import (
     Interval,
@@ -17,60 +15,20 @@ from .composition import CHANNELS
 from .composition import ChannelName as Channel
 from .geometry_inputs import validate_geometry_inputs
 from .geometry_models import (
+    CHANNEL_ORDER,
+    PRIMARY,
     ChannelGeometry,
     ChannelIntersection,
-    CohortGeometry,
     DocumentedWindow,
     GeometryReport,
     HitLocation,
     SourceGeometry,
     SpanMeasure,
     WindowLocation,
+    cohort_geometry,
+    sum_measures,
 )
 from .models import ReviewDecision
-
-PRIMARY: Final = ("primary", "reading", "william-blake-1757-1827")
-CHANNEL_ORDER: Final[tuple[Channel, ...]] = ("name_family", "broad_label", "associated", "motion")
-
-
-def sum_measures(measures: tuple[SpanMeasure, ...]) -> SpanMeasure:
-    """Add already source-local measures; offsets never cross source frames."""
-    return SpanMeasure(
-        records=sum(m.records for m in measures),
-        summed_codepoints=sum(m.summed_codepoints for m in measures),
-        union_codepoints=sum(m.union_codepoints for m in measures),
-        overlap_codepoints=sum(m.overlap_codepoints for m in measures),
-        overlapping_pairs=sum(m.overlapping_pairs for m in measures),
-        source_components=sum(m.source_components for m in measures),
-    )
-
-
-def cohort_geometry(
-    sources: tuple[SourceGeometry, ...], facets: tuple[str, str, str]
-) -> CohortGeometry:
-    """Keep zero-hit units in the declared unit/recorded-work weighting policy."""
-    lengths = sum(s.codepoints for s in sources)
-    work: defaultdict[str, list[Fraction]] = defaultdict(list)
-    for source in sources:
-        work[source.work_id].append(Fraction(source.measure.union_codepoints, source.codepoints))
-    ratios = tuple(value for values in work.values() for value in values)
-    measure = sum_measures(tuple(s.measure for s in sources))
-    return CohortGeometry(
-        role=facets[0],
-        plane=facets[1],
-        author_id=facets[2],
-        source_units=len(sources),
-        work_groups=len(work),
-        codepoints=lengths,
-        measure=measure,
-        pooled_occupancy=float(Fraction(measure.union_codepoints, lengths)) if lengths else None,
-        equal_unit_occupancy=float(sum(ratios, Fraction()) / len(ratios)) if ratios else None,
-        equal_work_occupancy=float(
-            sum((sum(v, Fraction()) / len(v) for v in work.values()), Fraction()) / len(work)
-        )
-        if work
-        else None,
-    )
 
 
 def _source_geometry(

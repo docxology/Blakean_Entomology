@@ -1,11 +1,14 @@
 """Original-codepoint geometry, separate from contextual reading judgments."""
 
-from typing import Annotated, ClassVar, Literal, Self
+from collections import defaultdict
+from fractions import Fraction
+from typing import Annotated, ClassVar, Final, Literal, Self
 
 from blake.methods.installed_models import GitCommit
 from blake.methods.intervals import (
     Interval,
     count_overlapping_pairs,
+    interval_intersection,
     interval_measure,
     interval_support_at_least,
     interval_union,
@@ -18,6 +21,8 @@ from .composition import ChannelName as Channel
 from .models import CorpusPin, Decision
 
 Count = Annotated[int, Field(ge=0, strict=True)]
+PRIMARY: Final = ("primary", "reading", "william-blake-1757-1827")
+CHANNEL_ORDER: Final[tuple[Channel, ...]] = ("name_family", "broad_label", "associated", "motion")
 
 
 class GeometryModel(BaseModel):
@@ -187,6 +192,46 @@ class ChannelIntersection(GeometryModel):
     codepoints: Count
 
 
+def sum_measures(measures: tuple[SpanMeasure, ...]) -> SpanMeasure:
+    """Add already source-local measures; offsets never cross source frames."""
+    return SpanMeasure(
+        records=sum(m.records for m in measures),
+        summed_codepoints=sum(m.summed_codepoints for m in measures),
+        union_codepoints=sum(m.union_codepoints for m in measures),
+        overlap_codepoints=sum(m.overlap_codepoints for m in measures),
+        overlapping_pairs=sum(m.overlapping_pairs for m in measures),
+        source_components=sum(m.source_components for m in measures),
+    )
+
+
+def cohort_geometry(
+    sources: tuple[SourceGeometry, ...], facets: tuple[str, str, str]
+) -> CohortGeometry:
+    """Keep zero-hit units in the declared unit/recorded-work weighting policy."""
+    lengths = sum(s.codepoints for s in sources)
+    work: defaultdict[str, list[Fraction]] = defaultdict(list)
+    for source in sources:
+        work[source.work_id].append(Fraction(source.measure.union_codepoints, source.codepoints))
+    ratios = tuple(value for values in work.values() for value in values)
+    measure = sum_measures(tuple(s.measure for s in sources))
+    return CohortGeometry(
+        role=facets[0],
+        plane=facets[1],
+        author_id=facets[2],
+        source_units=len(sources),
+        work_groups=len(work),
+        codepoints=lengths,
+        measure=measure,
+        pooled_occupancy=float(Fraction(measure.union_codepoints, lengths)) if lengths else None,
+        equal_unit_occupancy=float(sum(ratios, Fraction()) / len(ratios)) if ratios else None,
+        equal_work_occupancy=float(
+            sum((sum(v, Fraction()) / len(v) for v in work.values()), Fraction()) / len(work)
+        )
+        if work
+        else None,
+    )
+
+
 class GeometryReport(GeometryModel):
     schema_version: Literal[1] = 1
     coordinate_space: Literal["original Passage.text Python codepoints"] = (
@@ -223,6 +268,45 @@ class GeometryReport(GeometryModel):
             or sum(c.source_units for c in self.cohorts) != len(self.sources)
         ):
             raise EvidenceError("geometry_report_membership", self.run_sha256)
+        grouped: defaultdict[tuple[str, str, str], list[SourceGeometry]] = defaultdict(list)
+        for source in self.sources:
+            grouped[(source.role, source.plane, source.author_id)].append(source)
+        if self.cohorts != tuple(
+            cohort_geometry(tuple(items), key) for key, items in sorted(grouped.items())
+        ):
+            raise EvidenceError("geometry_report_cohorts", self.run_sha256)
+        primary = tuple(grouped.get(PRIMARY, ()))
+        if self.primary != cohort_geometry(primary, PRIMARY):
+            raise EvidenceError("geometry_report_primary", self.run_sha256)
+        channel_spans: defaultdict[Channel, list[tuple[Interval, ...]]] = defaultdict(list)
+        intersections: defaultdict[tuple[Channel, Channel], int] = defaultdict(int)
+        for source in primary:
+            local: dict[Channel, tuple[Interval, ...]] = {
+                channel: tuple(h.interval for h in source.hits if h.channel == channel)
+                for channel in CHANNEL_ORDER
+            }
+            for channel in CHANNEL_ORDER:
+                channel_spans[channel].append(local[channel])
+                for other in CHANNEL_ORDER:
+                    intersections[channel, other] += interval_measure(
+                        interval_intersection(local[channel], local[other])
+                    )
+        if self.primary_channels != tuple(
+            ChannelGeometry(
+                channel=channel,
+                measure=sum_measures(
+                    tuple(SpanMeasure.from_intervals(records) for records in channel_spans[channel])
+                ),
+            )
+            for channel in CHANNEL_ORDER
+        ):
+            raise EvidenceError("geometry_report_channels", self.run_sha256)
+        if self.channel_intersections != tuple(
+            ChannelIntersection(left=left, right=right, codepoints=intersections[left, right])
+            for left in CHANNEL_ORDER
+            for right in CHANNEL_ORDER
+        ):
+            raise EvidenceError("geometry_report_intersections", self.run_sha256)
         windows = {w.batch_id: source.passage_id for source in self.sources for w in source.windows}
         if (
             len(set(self.illustrative_source_ids)) != len(self.illustrative_source_ids)
