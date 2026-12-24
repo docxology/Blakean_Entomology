@@ -2,10 +2,11 @@
 
 from collections import Counter
 from pathlib import Path
+from typing import Self
 
 from blake.methods.models import Digest, EvidenceError, FrozenModel
 from blake.methods.runs import digest, read_regular
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .core import load_run, review
 from .models import Decision, ReviewDecision, ReviewSummary, is_animal_decision
@@ -43,6 +44,44 @@ class ContextAudit(FrozenModel):
         "Authored category-source-span decisions only. Source roles remain unchanged. "
         "Purposive selection gives no prevalence, accuracy, distinct-scene or species estimate."
     )
+
+    @model_validator(mode="after")
+    def reconcile_serialized_tables(self) -> Self:
+        if self.run_sha256 != self.summary.run_sha256:
+            raise EvidenceError("context_run_mismatch", self.run_sha256)
+        if self.decisions_sha256 != self.summary.decisions_sha256:
+            raise EvidenceError("context_decisions_mismatch", self.decisions_sha256)
+        cell_keys = [(cell.term_id, cell.decision) for cell in self.cells]
+        if len(set(cell_keys)) != len(cell_keys):
+            raise EvidenceError("context_cell_duplicate", self.run_sha256)
+        cohort_keys = [(cohort.role, cohort.plane) for cohort in self.cohorts]
+        if len(set(cohort_keys)) != len(cohort_keys):
+            raise EvidenceError("context_cohort_duplicate", self.run_sha256)
+        if sum(cell.candidates for cell in self.cells) != self.summary.reviewed_hits:
+            raise EvidenceError("context_cell_total", self.run_sha256)
+        by_decision = Counter[Decision]()
+        for cell in self.cells:
+            by_decision[cell.decision] += cell.candidates
+        if any(
+            by_decision[decision] != self.summary.decisions.get(decision, 0)
+            for decision in Decision
+        ):
+            raise EvidenceError("context_cell_decision", self.run_sha256)
+        if sum(cohort.candidates for cohort in self.cohorts) != self.summary.reviewed_hits:
+            raise EvidenceError("context_cohort_total", self.run_sha256)
+        if any(cohort.animal_candidates > cohort.candidates for cohort in self.cohorts):
+            raise EvidenceError("context_cohort_animal_bound", self.run_sha256)
+        if sum(cohort.animal_candidates for cohort in self.cohorts) != (
+            self.summary.primary_animal_hits + self.summary.exploratory_animal_hits
+        ):
+            raise EvidenceError("context_animal_total", self.run_sha256)
+        if self.summary.reviewed_hits + self.summary.unreviewed_hits != (
+            self.summary.candidate_hits
+        ):
+            raise EvidenceError("context_hit_total", self.run_sha256)
+        if sum(self.summary.decisions.values()) != self.summary.reviewed_hits:
+            raise EvidenceError("context_decision_total", self.run_sha256)
+        return self
 
 
 def summarize_contexts(

@@ -196,9 +196,9 @@ install, `blake-entomology --help`, the source-only tests
 (`test_native_sdk.py`, `test_methods_adapter.py`, `test_stage_published_reader.py`
 and `test_packaging.py`), `ruff check`, `ruff format --check` and
 `basedpyright`. The full suite and coverage floors above still require the
-retained fixtures. GitHub Actions is disabled in repository settings, so the
-workflow adds a reproducible job definition but does not run until Actions is
-enabled.
+retained fixtures. GitHub Actions is enabled for this repository, and the
+`source-only` job runs for pull requests and pushes to `main` as a required
+check. It still does not run the full fixture-dependent qualification.
 
 The [verification index](research/verification.json) and
 [release-delivery source map](research/current-source.json) locate published

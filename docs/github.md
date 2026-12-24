@@ -57,9 +57,10 @@ uv run --locked --no-sync basedpyright
 
 The full fixture-dependent suite and the coverage floors still require the
 retained fixtures described in [public reproduction](public-reproduction.md);
-missing private data is not a pass. GitHub Actions is disabled for this
-repository in its settings, so the tracked workflow runs only once Actions is
-enabled. Enabling Actions in settings does not itself run the full
+missing private data is not a pass. GitHub Actions is enabled for this
+repository, and pull requests and pushes to `main` run the `source-only` job.
+The pull-request job is a required status check on the protected `main` branch;
+it remains bounded to the source-only checks above and does not run the full
 qualification.
 
 Keep unresolved research in project status; use public issues for concrete

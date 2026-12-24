@@ -46,6 +46,16 @@ class NativeRequest(Contract):
         return self
 
 
+class PreparedArticle(Contract):
+    """The closed preparation inventory admitted before graphical abstraction."""
+
+    atlas_sha256: str
+    casebook_sha256: str
+    manuscript_sha256: str
+    bibliography_sha256: str
+    files: tuple[Member, ...]
+
+
 class NativeStage(Contract):
     """The native worker's complete admitted source inventory."""
 

@@ -2,6 +2,7 @@
 
 import hashlib
 from dataclasses import dataclass
+from pathlib import Path
 from typing import ClassVar
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -9,7 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from .atlas_models import AtlasReceipt
 from .casebook import Casebook
 from .composition import CompositionAudit
-from .publication_contract import NativeRequest, PinnedInput
+from .publication_contract import NativeRequest, PinnedInput, PreparedArticle
+from .publication_custody import checked_member
 from .publication_transport_models import PublicationError
 from .review_contexts import ContextAudit
 from .visual_models import IllustratedEvidence, load_visuals
@@ -23,6 +25,16 @@ def pinned_bytes(source: PinnedInput) -> bytes:
     if hashlib.sha256(raw).hexdigest() != source.sha256:
         raise PublicationError("source_pin", str(source.path))
     return raw
+
+
+def prepared_asset_bytes(directory: Path, prepared: PreparedArticle, name: str) -> bytes:
+    """Read one graphical-abstract asset only through the closed preparation inventory."""
+    matches = tuple(item for item in prepared.files if item.path == name)
+    if len(matches) != 1:
+        raise PublicationError("prepared_asset_membership", name)
+    record = matches[0]
+    checked_member(directory, record)
+    return (directory / record.path).read_bytes()
 
 
 class Recto(BaseModel):
@@ -95,12 +107,13 @@ def load_abstract_data(request: NativeRequest) -> AbstractData:
     )
     if len(candidates) != 1 or candidates[0].images.museum_recto.bytes != len(cover_raw):
         raise PublicationError("cover_binding", str(request.cover.path))
-    prepared = request.prepared.path.parent
+    prepared = PreparedArticle.model_validate_json(pinned_bytes(request.prepared))
+    directory = request.prepared.path.parent
     context = ContextAudit.model_validate_json(
-        (prepared / "assets/context-review.json").read_bytes()
+        prepared_asset_bytes(directory, prepared, "assets/context-review.json")
     )
     sidecar = CompositionSidecar.model_validate_json(
-        (prepared / "assets/02-composition-influence.json").read_bytes()
+        prepared_asset_bytes(directory, prepared, "assets/02-composition-influence.json")
     )
     matches = tuple(d for d in sidecar.data if d.name == "composition.json")
     historical = atlas.historical_review
@@ -112,7 +125,7 @@ def load_abstract_data(request: NativeRequest) -> AbstractData:
         or context.summary.reviewed_hits != historical.reviewed_hits
         or context.summary.unreviewed_hits != historical.unreviewed_hits
     ):
-        raise PublicationError("abstract_review_binding", str(prepared))
+        raise PublicationError("abstract_review_binding", str(directory))
     if (
         context.summary.candidate_hits != atlas.candidates
         or sum(context.summary.decisions.values()) != context.summary.reviewed_hits
@@ -124,7 +137,7 @@ def load_abstract_data(request: NativeRequest) -> AbstractData:
         or context.summary.reviewed_hits + context.summary.unreviewed_hits
         != context.summary.candidate_hits
     ):
-        raise PublicationError("abstract_data_binding", str(prepared))
+        raise PublicationError("abstract_data_binding", str(directory))
     return AbstractData(
         atlas,
         composition,
@@ -132,5 +145,5 @@ def load_abstract_data(request: NativeRequest) -> AbstractData:
         book,
         candidates[0],
         provenance.current_selected_original_objects,
-        load_visuals(prepared / "assets"),
+        load_visuals(directory / "assets"),
     )

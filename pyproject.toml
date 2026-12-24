@@ -9,7 +9,7 @@ description = "A source-bound invertebrate concordance and research application 
 readme = "README.md"
 license = "LicenseRef-Proprietary"
 license-files = ["LICENSE", "LICENSE-PAPER.md"]
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 authors = [{name = "Daniel Ari Friedman"}]
 dependencies = [
     "blake>=0.7.0",
