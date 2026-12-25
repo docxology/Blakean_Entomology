@@ -76,18 +76,30 @@ specialist-consensus estimate. A reference lineage is conditional modern
 classification, not a sequence-inferred phylogeny or a species identification
 in Blake. [Research protocol](docs/research-protocol.md).
 
-## Run locally
+## Usage
+
+Install the pinned runtime from the lockfile, confirm the external Python
+prefixes and check the installed entry point:
+
+~~~bash
+uv sync --locked --no-editable
+uv run --locked --no-sync python -c 'import pathlib,sys; print(pathlib.Path(sys.prefix).resolve()); print(pathlib.Path(sys.base_prefix).resolve())'
+uv run --locked --no-sync blake-entomology --help
+~~~
+
+The `blake-entomology` command is the main entry point. Its subcommands cover
+corpus reproduction (`analyze`, `verify-run`), contextual review
+(`plan-review`, `review`, `verify-review`), interval geometry and composition
+(`geometry`, `composition-audit`, `proximity-study`, `sensitivity`,
+`corpus-atlas`) and private custody (`import-corpus`,
+`build-search-workspace`, `verify-reference`). Run
+`blake-entomology <command> --help` for each command's arguments.
 
 Keep source, environments, both Python prefixes, caches and temporary files on
 approved project storage. Use the external Python runtime declared by
 [`.python-version`](.python-version) and supported repository admission. Bind
 external `TMPDIR`, outer `TMPPREFIX`,
 `UV_CACHE_DIR` and `UV_LINK_MODE=copy` before source-work commands.
-
-~~~bash
-uv sync --locked --no-editable
-uv run --locked --no-sync python -c 'import pathlib,sys; print(pathlib.Path(sys.prefix).resolve()); print(pathlib.Path(sys.base_prefix).resolve())'
-~~~
 
 Both prefixes must resolve in the selected workspace. For a fresh source-only clone, first
 use the [public verification profile](docs/public-reproduction.md); its bounded
