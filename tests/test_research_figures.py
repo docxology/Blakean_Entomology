@@ -57,6 +57,7 @@ def generate_figures(atlas, output, tmp_path) -> FigureReceipt:
         )
 
 
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_real_reference_and_atlas_figures(figure_data, tmp_path) -> None:
     # Given a separately counted real three-unit synthetic bundle.
     output = tmp_path / "analysis_output/figures"
@@ -78,7 +79,20 @@ def test_real_reference_and_atlas_figures(figure_data, tmp_path) -> None:
 
 
 @pytest.mark.parametrize(
-    "failure", ["pin", "binding", "vocabulary", "outside", "occupied", "symlink"]
+    "failure",
+    [
+        "pin",
+        "binding",
+        pytest.param(
+            "vocabulary",
+            marks=pytest.mark.requires_local_fixtures(
+                reason="requires ignored local_data/reference-sources capture"
+            ),
+        ),
+        "outside",
+        "occupied",
+        "symlink",
+    ],
 )
 def test_rejects_unsafe_figure_inputs(figure_data, tmp_path, failure) -> None:
     # Given a changed binding or unsafe publication path.
@@ -181,6 +195,7 @@ def prepare_inputs(
     )
 
 
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_preparation_roundtrip_and_real_cli(figure_data, tmp_path) -> None:
     # Given closed figures, exact reading credit and the authored article.
     figures = tmp_path / "analysis_output/figures"
@@ -221,6 +236,7 @@ def test_preparation_roundtrip_and_real_cli(figure_data, tmp_path) -> None:
         "duplicate_citation",
     ],
 )
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_rejects_false_manuscript_inputs(figure_data, tmp_path, failure) -> None:
     # Given an independently generated figure packet and one corrupt input.
     figures = tmp_path / "analysis_output/figures"

@@ -19,16 +19,31 @@ jobs:
         uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
       - name: Install the pinned normal environment
         run: uv sync --locked --no-editable --python 3.11.17
+      - name: Install PDF reader utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
       - name: Check installed CLI
         run: uv run --locked --no-sync blake-entomology --help
-      - name: Run source-only tests
+      - name: Run source-only tests with coverage
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/coverage
         run: >-
           uv run --locked --no-sync python -m pytest
-          tests/test_native_sdk.py
-          tests/test_methods_adapter.py
-          tests/test_stage_published_reader.py
-          tests/test_packaging.py
+          tests
+          -m "not requires_local_fixtures"
+          --cov=blakean_entomology
+          --cov=tools
+          --cov-branch
+          --cov-report=term-missing
           -q
+      - name: Enforce source-only coverage floors
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/coverage
+        run: |
+          app_dir="$(uv run --locked --no-sync python -c 'from pathlib import Path; import blakean_entomology; print(Path(blakean_entomology.__file__).resolve().parent)')"
+          uv run --locked --no-sync coverage report --data-file "$COVERAGE_FILE" --include "$app_dir/*" --fail-under 85
+          uv run --locked --no-sync coverage report --data-file "$COVERAGE_FILE" --include "$PWD/tools/*" --fail-under 50
       - name: Ruff lint
         run: uv run --locked --no-sync ruff check src tests tools
       - name: Ruff format

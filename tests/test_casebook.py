@@ -11,6 +11,10 @@ from blakean_entomology.casebook import Casebook, load_casebook, selection_text
 from blakean_entomology.core import digest
 from blakean_entomology.models import EvidenceError
 
+pytestmark = pytest.mark.requires_local_fixtures(
+    reason="requires ignored local_data/reference-sources capture"
+)
+
 LEDGER = STAGE / "research/reading-ledger-advancement-v1.json"
 
 
