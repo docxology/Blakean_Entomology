@@ -9,7 +9,7 @@ See [maintenance](docs/maintenance.md) and the
 The published PDF, release tag, corpus and reading ledgers are unchanged.
 
 
-## Public release — 3 November 2026
+## [1.0.0] - 2026-11-03
 
 Author-approved 1.0.0 GitHub/Zenodo distribution of the unchanged reviewed PDF.
 Public repository signposts, exact publication identities and reserved/third-party
