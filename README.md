@@ -236,3 +236,5 @@ Public distribution covers only the selected author-approved payload.
 immutable release inputs from later documentation and remaining research.
 
 [GitHub, citation and dependency maintenance](docs/github.md) records hosted settings, checks and the current-versus-archive update policy.
+
+## Repository standard
