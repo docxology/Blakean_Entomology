@@ -23,6 +23,10 @@ from test_research_figures import (
 from blakean_entomology.core import digest
 from blakean_entomology.models import EvidenceError
 
+pytestmark = pytest.mark.requires_local_fixtures(
+    reason="reads ignored local_data/reference-sources capture via figure_data"
+)
+
 
 @pytest.fixture
 def expanded_inputs(figure_data, tmp_path) -> tuple[Path, Path, Path, Path]:

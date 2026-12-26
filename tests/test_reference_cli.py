@@ -12,6 +12,7 @@ from blakean_entomology.core import digest
 from blakean_entomology.models import EvidenceError
 
 
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_real_figure_cli_rejects_changed_pin(figure_data, tmp_path) -> None:
     # Given a valid atlas and wrong caller-held digest.
     command = [

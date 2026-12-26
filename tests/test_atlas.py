@@ -175,7 +175,21 @@ def atlas_command(inputs, tmp_path, output) -> list[str]:
     ]
 
 
-@pytest.mark.parametrize("failure", [None, "occupied", "outside", "symlink", "pin"])
+@pytest.mark.parametrize(
+    "failure",
+    [
+        pytest.param(
+            None,
+            marks=pytest.mark.requires_local_fixtures(
+                reason="requires ignored local_data/reference-sources capture"
+            ),
+        ),
+        "occupied",
+        "outside",
+        "symlink",
+        "pin",
+    ],
+)
 def test_real_atlas_cli_safety(inputs, tmp_path, failure) -> None:
     # Given real portable inputs and a new private output path.
     output = tmp_path / "analysis_output/atlas.json"
@@ -209,7 +223,18 @@ def test_real_atlas_cli_safety(inputs, tmp_path, failure) -> None:
             assert output.read_text() == "retain"
 
 
-@pytest.mark.parametrize("bad_pin", [False, True])
+@pytest.mark.parametrize(
+    "bad_pin",
+    [
+        pytest.param(
+            False,
+            marks=pytest.mark.requires_local_fixtures(
+                reason="requires ignored local_data/reference-sources capture"
+            ),
+        ),
+        True,
+    ],
+)
 def test_real_reference_cli(tmp_path, bad_pin) -> None:
     # Given actual captured records and either the correct or wrong pin.
     command = [

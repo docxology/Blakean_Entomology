@@ -28,6 +28,7 @@ def reference() -> TaxonomyReference:
     return load_reference(REFERENCE, SOURCES, digest(REFERENCE.read_bytes()), vocabulary())
 
 
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_real_lineages_and_shared_layout(reference) -> None:
     # Given the retrieved reference and its complete original vocabulary.
     tree = reference_tree(reference, (33208, 6656, 50557, 7147, 6893))
@@ -41,6 +42,7 @@ def test_real_lineages_and_shared_layout(reference) -> None:
 
 
 @pytest.mark.parametrize("selection", [(6893,), (33208, 999999), (33208, 33208)])
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_rejects_invalid_tree_selection(reference, selection) -> None:
     # Given an incomplete, dangling or duplicate presentation selection.
     # When it crosses the selection boundary.
@@ -71,6 +73,7 @@ def test_rejects_missing_ncbi_records(raw) -> None:
         {"alternatives_exhaustive": True},
     ],
 )
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_rejects_unsupported_mapping_certainty(reference, changes) -> None:
     # Given a curated association with one invalid scientific claim.
     raw = next(m for m in reference.mappings if m.term_id == "fly").model_dump(mode="json")
@@ -92,6 +95,7 @@ def test_rejects_unsupported_mapping_certainty(reference, changes) -> None:
         ("wing", [50557], "broad_group"),
     ],
 )
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_rejects_wrong_semantic_mapping(reference, term, target, status) -> None:
     # Given a wrong mapping including a same-domain ant/beetle substitution.
     raw = reference.model_dump(mode="json")
@@ -117,6 +121,7 @@ def test_rejects_wrong_semantic_mapping(reference, term, target, status) -> None
         "source_membership",
     ],
 )
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_rejects_reference_membership(reference, mutation) -> None:
     # Given a structurally invalid reference.
     raw = reference.model_dump(mode="json")
@@ -141,6 +146,7 @@ def test_rejects_reference_membership(reference, mutation) -> None:
 
 
 @pytest.mark.parametrize("mutation", ["hash", "projection", "vocabulary", "species"])
+@pytest.mark.requires_local_fixtures(reason="requires ignored local_data/reference-sources capture")
 def test_rejects_changed_source_or_projection(reference, tmp_path, mutation) -> None:
     # Given independent copies of captured input bytes.
     directory = tmp_path / "sources"

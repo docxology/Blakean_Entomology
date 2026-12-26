@@ -203,14 +203,22 @@ trees outside collection. Full package typing and the changed-tool scopes have
 their own records; the default strict command covers `src`.
 
 The tracked [verify workflow](.github/workflows/verify.yml) runs the bounded
-source-only local equivalent without the ignored corpus: the pinned normal
-install, `blake-entomology --help`, the source-only tests
-(`test_native_sdk.py`, `test_methods_adapter.py`, `test_stage_published_reader.py`
-and `test_packaging.py`), `ruff check`, `ruff format --check` and
-`basedpyright`. The full suite and coverage floors above still require the
-retained fixtures. GitHub Actions is enabled for this repository, and the
-`source-only` job runs for pull requests and pushes to `main` as a required
-check. It still does not run the full fixture-dependent qualification.
+source-only profile without the ignored corpus: the pinned normal install,
+`blake-entomology --help`, the fixture-free test selection
+(`pytest tests -m "not requires_local_fixtures"`: **412 tests across 34 of the
+36 test modules**), `ruff check`, `ruff format --check` and `basedpyright`.
+Tests that intentionally read the ignored retained `local_data/` or
+`analysis_output/` fixtures are marked `requires_local_fixtures` with a reason
+and reported as deselected (80 tests in six modules: `test_atlas`,
+`test_casebook`, `test_expanded_manuscript`, `test_reference_cli`,
+`test_research_figures`, `test_taxonomy`). Hosted CI enforces separate
+source-only branch-aware coverage floors of **85% application / 50% tools** on
+that fixture-free set; the measured source-only result is 85.49% application
+and 53.83% tools. These are CI floors for this bounded profile, not a
+re-qualification of the published 474-test 90%/60% floors above, which still
+require the retained fixtures. GitHub Actions is enabled for this repository,
+and the `source-only` job runs for pull requests and pushes to `main` as a
+required check. It still does not run the full fixture-dependent qualification.
 
 The [verification index](research/verification.json) and
 [release-delivery source map](research/current-source.json) locate published
