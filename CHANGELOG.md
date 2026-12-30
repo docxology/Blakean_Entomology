@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Corrected the CodeMeta license to `LicenseRef-Proprietary` and replaced the
+  publication notice with a description of the concordance.
+
 ## Unreleased maintenance — 3 November 2026
 
 Current guides distinguish public publication, exact installed source and
