@@ -75,9 +75,13 @@ PRs. Scheduled version-update PRs are disabled with open-pull-requests-limit
 set to zero; security updates have their own behavior.
 
 Each exact archived manifest directory is listed separately with an all-package
-ignore rule. This prevents update PRs from rewriting historical producer locks.
-It does not dismiss their alerts, patch those old environments, or make them
-current installation targets. Historical execution needs its own bounded
+ignore rule. The historical `research/history/*/uv.lock` files have been retired
+from Git tracking; their exact SHA-256 digests, byte lengths and prior Git blob
+ids remain in [snapshot lockfile provenance](../research/snapshot-lockfile-retirement-20270101.json)
+and the dated source maps. Only the archived `pyproject.toml` and other snapshot
+files remain tracked. The ignore rule keeps update pull requests away from those
+retained manifests; it does not patch old environments or make them current
+installation targets. Historical execution needs its own bounded
 dependency/runtime qualification. When retaining another environment, add its
 exact manifest directory to this policy and record the new epoch.
 
