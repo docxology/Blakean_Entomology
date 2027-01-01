@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "status": "RETIRED_FROM_TRACKING_BYTES_HASHES_RETAINED",
+  "scope": "Frozen research/history/*/uv.lock files removed from Git tracking so hosted dependency alerts no longer attach to historical snapshot paths. Maintained root uv.lock is unchanged.",
+  "reason": "Historical producer environments remain immutable and are not current installation targets. Exact lockfile bytes are identified by SHA-256, byte length and prior Git blob id here and retain their existing bindings in the dated current-source maps.",
+  "base_commit": "0cb12310e69352cc3b7e0a75d07646cd62d76c9f",
+  "maintained_root_lock": {
+    "path": "uv.lock",
+    "sha256": "f86536c403e7a2a03df88101ab0ebc230e9adc13ae1adb833a46893b381b4b4a",
+    "bytes": 278598,
+    "changed": false
+  },
+  "retired_lockfiles": [
+    {
+      "path": "research/history/main-alignment-20261029/uv.lock",
+      "sha256": "f3bc4ff29754df3ee103cc7b8d611000669b929aaeac1b76502860b6844e0a83",
+      "bytes": 279840,
+      "git_blob": "0215a534d5b3d948514db7f7d4d70d3ab6ff35c8",
+      "retained_in_manifests": [
+        "research/current-source.json",
+        "research/history/main-alignment-20261029/research/current-source.json"
+      ]
+    },
+    {
+      "path": "research/history/paper-advancement-20261029/uv.lock",
+      "sha256": "ae25df7c1eb37b48ae52c9de877803c5643485ad6d6563cada05a523892f8ec9",
+      "bytes": 279840,
+      "git_blob": "8375fece3c7334faf74a8193db9d664885b36291",
+      "retained_in_manifests": [
+        "research/current-source.json",
+        "research/history/paper-advancement-20261029/research/current-source.json"
+      ]
+    },
+    {
+      "path": "research/history/review-planning-20261030/uv.lock",
+      "sha256": "2a80a5711e4417deaf01decbdf5556debc81dfda7b3792ca3016ca6367a989f9",
+      "bytes": 279840,
+      "git_blob": "db2591692c2e44d06662b302d6a0687037f55ff7",
+      "retained_in_manifests": [
+        "research/current-source.json",
+        "research/history/review-planning-20261030/research/current-source.json"
+      ]
+    },
+    {
+      "path": "research/history/template-native-20261030/uv.lock",
+      "sha256": "28007c59a89e093b1af2fbfeff6b6d51251954018e3c51e914482d9ac4923b06",
+      "bytes": 279840,
+      "git_blob": "5fe2c947071dd5319f170f4585011a3b0c39ef93",
+      "retained_in_manifests": [
+        "research/current-source.json",
+        "research/history/template-native-20261030/research/current-source.json"
+      ]
+    }
+  ],
+  "dependabot_policy": "The archived manifest directories remain listed with all-package ignore rules in .github/dependabot.yml so their retained pyproject.toml snapshots do not receive version-update pull requests. Removing the tracked lockfiles removes those historical lockfile paths from the repository dependency graph.",
+  "restore_example": "git show <base_commit>:<path> > <path>",
+  "not_claimed": [
+    "No historical environment was re-resolved, patched or re-qualified.",
+    "No dated source map, verification record, render receipt or publication record was rewritten.",
+    "No claim is made about hosted ingestion timing; the next dependency-graph scan is separate evidence."
+  ]
+}
